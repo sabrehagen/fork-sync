@@ -1,0 +1,54 @@
+name: Sync Forks
+
+on:
+  schedule:
+    # Run hourly at :17 to avoid GitHub Actions :00 queue spikes.
+    - cron: '17 * * * *'
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: Optional single fork name to sync (leave empty to sync all forks)
+        required: false
+        type: string
+        default: ''
+      dry_run:
+        description: Preview what would sync without pushing changes
+        required: false
+        type: boolean
+        default: false
+      fail_on_conflict:
+        description: Fail the workflow run if any fork has a merge/rebase conflict
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: fork-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify FORK_SYNC_TOKEN secret
+        env:
+          HAS_TOKEN: ${{ secrets.FORK_SYNC_TOKEN != '' }}
+        run: |
+          if [ "$HAS_TOKEN" != "true" ]; then
+            echo "::error::Secret FORK_SYNC_TOKEN is not configured. See README.md for token creation instructions."
+            exit 1
+          fi
+
+      - name: Sync forks with upstreams
+        env:
+          FORK_SYNC_TOKEN: ${{ secrets.FORK_SYNC_TOKEN }}
+          ONLY_REPO: ${{ inputs.repo || '' }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
+          FAIL_ON_CONFLICT: ${{ inputs.fail_on_conflict || false }}
+        run: node scripts/sync-forks.mjs

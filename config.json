@@ -1,0 +1,8 @@
+{
+  "defaultStrategy": "merge-upstream",
+  "syncUpstreamMirrorBranch": true,
+  "skipArchivedParents": true,
+  "exclude": [],
+  "include": [],
+  "repos": {}
+}
