@@ -132,7 +132,7 @@ const LIST_FORKS_QUERY = `
     viewer {
       login
       repositories(
-        first: 100
+        first: 40
         after: $cursor
         affiliations: [OWNER]
         isFork: true
@@ -181,6 +181,7 @@ async function listForksViaGraphQL() {
     const res = await githubFetch("/graphql", {
       method: "POST",
       body: { query: LIST_FORKS_QUERY, variables: { cursor } },
+      retries: 1,
     });
     if (!res.ok || !res.json?.data?.viewer) {
       const msg = res.json?.errors?.map((e) => e.message).join("; ") || res.text || `HTTP ${res.status}`;
@@ -220,12 +221,45 @@ async function listForksViaGraphQL() {
   return { owner, forks };
 }
 
+function toForkRecord(owner, d) {
+  return {
+    owner,
+    name: d.name,
+    fullName: d.full_name,
+    isPrivate: Boolean(d.private),
+    isArchived: Boolean(d.archived),
+    isDisabled: Boolean(d.disabled),
+    isEmpty: d.size === 0,
+    branch: d.default_branch ?? null,
+    oid: null,
+    parent: d.parent
+      ? {
+          fullName: d.parent.full_name,
+          owner: d.parent.owner?.login ?? d.parent.full_name.split("/")[0],
+          isArchived: Boolean(d.parent.archived),
+          isEmpty: d.parent.size === 0,
+          branch: d.parent.default_branch ?? null,
+          oid: null,
+        }
+      : null,
+  };
+}
+
 async function listForksViaRest() {
   const userRes = await githubFetch("/user");
   if (!userRes.ok || !userRes.json?.login) {
     throw new Error(`GET /user failed (${userRes.status}): ${userRes.text}`);
   }
   const owner = userRes.json.login;
+
+  if (ONLY_REPO) {
+    const detail = await githubFetch(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(ONLY_REPO)}`);
+    if (!detail.ok || !detail.json || !detail.json.fork) {
+      return { owner, forks: [] };
+    }
+    return { owner, forks: [toForkRecord(owner, detail.json)] };
+  }
+
   const rawForks = [];
   for (let page = 1; page <= 50; page++) {
     const res = await githubFetch(`/user/repos?affiliation=owner&per_page=100&page=${page}`);
@@ -233,44 +267,33 @@ async function listForksViaRest() {
       throw new Error(`GET /user/repos failed (${res.status}): ${res.text}`);
     }
     if (res.json.length === 0) break;
-    rawForks.push(...res.json.filter((r) => r.fork));
+    rawForks.push(...res.json.filter((r) => r.fork && (INCLUDE_ARCHIVED || !r.archived)));
     if (res.json.length < 100) break;
   }
 
-  const forks = [];
-  for (const repo of rawForks) {
-    if (ONLY_REPO && repo.name.toLowerCase() !== ONLY_REPO.toLowerCase()) continue;
-    if (repo.archived && !INCLUDE_ARCHIVED) continue;
-    const detail = await githubFetch(`/repos/${repo.full_name}`);
-    if (!detail.ok || !detail.json) continue;
-    const d = detail.json;
-    forks.push({
-      owner,
-      name: d.name,
-      fullName: d.full_name,
-      isPrivate: Boolean(d.private),
-      isArchived: Boolean(d.archived),
-      isDisabled: Boolean(d.disabled),
-      isEmpty: d.size === 0,
-      branch: d.default_branch ?? null,
-      oid: null,
-      parent: d.parent
-        ? {
-            fullName: d.parent.full_name,
-            owner: d.parent.owner?.login ?? d.parent.full_name.split("/")[0],
-            isArchived: Boolean(d.parent.archived),
-            isEmpty: d.parent.size === 0,
-            branch: d.parent.default_branch ?? null,
-            oid: null,
-          }
-        : null,
-    });
+  const forks = new Array(rawForks.length);
+  let cursor = 0;
+  async function detailWorker() {
+    while (cursor < rawForks.length) {
+      const idx = cursor++;
+      const repo = rawForks[idx];
+      const detail = await githubFetch(`/repos/${repo.full_name}`);
+      if (detail.ok && detail.json) {
+        forks[idx] = toForkRecord(owner, detail.json);
+      }
+    }
   }
+  await Promise.all(
+    Array.from({ length: Math.min(CONCURRENCY, rawForks.length) }, () => detailWorker()),
+  );
 
-  return { owner, forks };
+  return { owner, forks: forks.filter(Boolean) };
 }
 
 async function listForks() {
+  if (ONLY_REPO) {
+    return await listForksViaRest();
+  }
   try {
     return await listForksViaGraphQL();
   } catch (error) {
