@@ -20,14 +20,15 @@ on:
         description: Fail the workflow run if any fork has a merge/rebase conflict
         required: false
         type: boolean
-        default: false
+        default: true
 
 concurrency:
   group: fork-sync
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write
+  statuses: write
 
 jobs:
   sync:
@@ -37,6 +38,7 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Verify FORK_SYNC_TOKEN secret
+        id: verify
         env:
           HAS_TOKEN: ${{ secrets.FORK_SYNC_TOKEN != '' }}
         run: |
@@ -46,9 +48,60 @@ jobs:
           fi
 
       - name: Sync forks with upstreams
+        id: sync
+        continue-on-error: true
         env:
           FORK_SYNC_TOKEN: ${{ secrets.FORK_SYNC_TOKEN }}
           ONLY_REPO: ${{ inputs.repo || '' }}
           DRY_RUN: ${{ inputs.dry_run || false }}
-          FAIL_ON_CONFLICT: ${{ inputs.fail_on_conflict || false }}
+          FAIL_ON_CONFLICT: ${{ github.event_name == 'workflow_dispatch' && format('{0}', inputs.fail_on_conflict) || 'true' }}
+          SYNC_LOG_PATH: SYNC_LOG.md
+          SYNC_RESULT_PATH: /tmp/fork-sync-result.json
         run: node scripts/sync-forks.mjs
+
+      - name: Commit and push sync log
+        id: commit
+        if: ${{ always() && !cancelled() && steps.verify.outcome == 'success' && inputs.dry_run != true }}
+        run: |
+          if [ -z "$(git status --porcelain -- SYNC_LOG.md)" ]; then
+            echo "No SYNC_LOG.md changes to commit."
+            exit 0
+          fi
+
+          COMMIT_MSG=$(node -e '
+            const fs = require("node:fs");
+            try {
+              const data = JSON.parse(fs.readFileSync("/tmp/fork-sync-result.json", "utf8"));
+              process.stdout.write(data.commitMessage || "chore(log): update sync log");
+            } catch {
+              process.stdout.write("chore(log): update sync log");
+            }
+          ')
+
+          # Author as github-actions[bot] so automated log commits never count
+          # toward your personal GitHub contribution graph.
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add SYNC_LOG.md
+          git commit -m "$COMMIT_MSG"
+
+          if ! git push origin HEAD:main; then
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+
+      - name: Publish commit status
+        if: ${{ always() && !cancelled() && inputs.dry_run != true }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ONLY_REPO: ${{ inputs.repo || '' }}
+          VERIFY_OUTCOME: ${{ steps.verify.outcome }}
+          SYNC_OUTCOME: ${{ steps.sync.outcome }}
+          COMMIT_OUTCOME: ${{ steps.commit.outcome }}
+          SYNC_RESULT_PATH: /tmp/fork-sync-result.json
+        run: node scripts/post-commit-status.mjs
+
+      - name: Fail job if sync failed
+        if: ${{ steps.sync.outcome != 'success' }}
+        run: exit 1

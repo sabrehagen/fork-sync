@@ -7,12 +7,14 @@ Automatically keeps all of your non-archived GitHub forks synced with their upst
 1. Queries all forks owned by the PAT's GitHub account via GraphQL (`viewer.repositories`).
 2. Skips archived, disabled, empty, excluded, and already-identical forks in ~2 API calls without cloning.
 3. For forks behind upstream:
-   - Default strategy (`merge-upstream`): calls GitHub's `POST /repos/{owner}/{repo}/merge-upstream` endpoint (fast-forwards clean forks and creates a clean merge commit on diverged forks without rewriting history).
+   - Default strategy (`merge-upstream`): calls GitHub's `POST /repos/{owner}/{repo}/merge-upstream` endpoint (fast-forwards clean forks and creates a clean merge commit on diverged forks without rewriting history). When a fork and its parent use different default branch names (e.g. `master` vs `main`), merges directly via git.
    - Optional per-repo `rebase` strategy: performs a blobless git clone, rebases onto upstream, aborts cleanly on conflict, and pushes with `--force-with-lease`.
-   - If an `upstream-<default-branch>` mirror branch already exists on a fork, updates it too.
+   - If an `upstream-<default-branch>` mirror branch already exists on a fork, keeps it updated as well.
 4. Writes a summary table of synced, conflicting, and errored forks to the Actions Job Summary.
+5. Prepends runs with updates or failure changes to [`SYNC_LOG.md`](SYNC_LOG.md) and commits it as `github-actions[bot]` (`41898282+github-actions[bot]@users.noreply.github.com`) so automated log commits never appear on your personal GitHub contribution graph.
+6. Posts a GitHub Commit Status (`Sync Forks`) directly on the latest `main` commit SHA so a live ✓ / ✗ indicator appears on the repository's Code page and links straight to the Actions run. Conflicts fail the run by default (`fail_on_conflict: true`).
 
-Because pushes use your `FORK_SYNC_TOKEN` PAT rather than the default `GITHUB_TOKEN`:
+Because fork pushes use your `FORK_SYNC_TOKEN` PAT rather than the default `GITHUB_TOKEN`:
 - Upstream commits that modify `.github/workflows/*` sync cleanly.
 - Synced commits trigger each fork's `on: push` workflows (CI, `.deb`/release builds, etc.).
 

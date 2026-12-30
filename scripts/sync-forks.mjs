@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { execFile } from "node:child_process";
-import { appendFile, mkdtemp, readFile, rm } from "node:fs/promises";
+import { appendFile, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
@@ -14,10 +14,27 @@ const TOKEN = process.env.FORK_SYNC_TOKEN?.trim() ?? "";
 const DRY_RUN = process.env.DRY_RUN === "true";
 const ONLY_REPO = process.env.ONLY_REPO?.trim() ?? "";
 const INCLUDE_ARCHIVED = process.env.INCLUDE_ARCHIVED === "true";
-const FAIL_ON_CONFLICT = process.env.FAIL_ON_CONFLICT === "true";
+const FAIL_ON_CONFLICT = process.env.FAIL_ON_CONFLICT !== "false";
 const SUMMARY_PATH = process.env.GITHUB_STEP_SUMMARY?.trim() ?? "";
+const SYNC_LOG_PATH = process.env.SYNC_LOG_PATH?.trim()
+  ? resolve(process.env.SYNC_LOG_PATH.trim())
+  : "";
+const SYNC_RESULT_PATH = process.env.SYNC_RESULT_PATH?.trim()
+  ? resolve(process.env.SYNC_RESULT_PATH.trim())
+  : "";
 const CONFIG_PATH = resolve(process.env.CONFIG_PATH?.trim() || "config.json");
 const CONCURRENCY = Math.max(1, Number(process.env.CONCURRENCY) || 6);
+
+const GITHUB_SERVER_URL = process.env.GITHUB_SERVER_URL?.trim() || "https://github.com";
+const GITHUB_REPOSITORY = process.env.GITHUB_REPOSITORY?.trim() ?? "";
+const GITHUB_RUN_ID = process.env.GITHUB_RUN_ID?.trim() ?? "";
+
+const SYNC_LOG_HEADER = [
+  "# Fork Sync Log",
+  "",
+  "Incremental log of fork sync runs with updates, conflicts, or errors (newest first).",
+  "",
+].join("\n");
 
 let gitQueue = Promise.resolve();
 function serializeGit(task) {
@@ -44,6 +61,11 @@ function sanitize(text) {
 
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
+}
+
+function truncate(text, maxLength) {
+  if (text.length <= maxLength) return text;
+  return `${text.slice(0, Math.max(0, maxLength - 1))}…`;
 }
 
 async function loadConfig() {
@@ -325,20 +347,34 @@ async function runGit(args, { cwd } = {}) {
   }
 }
 
+async function resolveParentOid(fork) {
+  if (fork.parent?.oid) return fork.parent.oid;
+  if (!fork.parent?.fullName || !fork.parent?.branch) return null;
+  const refRes = await githubFetch(
+    `/repos/${fork.parent.fullName}/git/ref/heads/${encodeURIComponent(fork.parent.branch)}`,
+  );
+  if (!refRes.ok) return null;
+  const sha = refRes.json?.object?.sha ?? null;
+  if (sha) fork.parent.oid = sha;
+  return sha;
+}
+
 async function syncUpstreamMirrorBranchIfPresent(fork) {
-  if (!fork.parent?.oid || !fork.branch) return false;
+  if (!fork.branch) return false;
   const mirrorBranch = `upstream-${fork.branch}`;
   const refPath = `/repos/${fork.fullName}/git/ref/heads/${encodeURIComponent(mirrorBranch)}`;
   const existing = await githubFetch(refPath);
   if (!existing.ok) return false;
-  if (existing.json?.object?.sha === fork.parent.oid) return false;
+  const parentOid = await resolveParentOid(fork);
+  if (!parentOid) return false;
+  if (existing.json?.object?.sha === parentOid) return false;
   if (DRY_RUN) return true;
 
   const updated = await githubFetch(
     `/repos/${fork.fullName}/git/refs/heads/${encodeURIComponent(mirrorBranch)}`,
     {
       method: "PATCH",
-      body: { sha: fork.parent.oid, force: true },
+      body: { sha: parentOid, force: true },
     },
   );
   if (!updated.ok) {
@@ -458,6 +494,9 @@ async function processFork(fork, config) {
     return { fork, status: "skipped", detail: `Parent ${fork.parent.fullName} is archived` };
   }
   if (fork.oid && fork.parent.oid && fork.oid === fork.parent.oid) {
+    if (repoConfig.syncUpstreamMirrorBranch) {
+      await syncUpstreamMirrorBranchIfPresent(fork);
+    }
     return { fork, status: "up-to-date", detail: "Identical HEAD" };
   }
 
@@ -538,7 +577,18 @@ async function processFork(fork, config) {
 
   if (repoConfig.strategy === "rebase" && customCommits > 0) {
     const result = await serializeGit(() => syncWithGit(fork, "rebase"));
-    if (result.status === "synced" && repoConfig.syncUpstreamMirrorBranch) {
+    if (repoConfig.syncUpstreamMirrorBranch) {
+      await syncUpstreamMirrorBranchIfPresent(fork);
+    }
+    return { fork, status: result.status, detail: `${result.detail} (${diffSummary})` };
+  }
+
+  // GitHub's merge-upstream matches branches by name; when the fork and parent have
+  // different default branch names (e.g. master vs main), merge via git directly so
+  // an old same-named branch on the parent doesn't silently return merge_type="none".
+  if (fork.branch !== fork.parent.branch) {
+    const result = await serializeGit(() => syncWithGit(fork, "merge"));
+    if (repoConfig.syncUpstreamMirrorBranch) {
       await syncUpstreamMirrorBranchIfPresent(fork);
     }
     return { fork, status: result.status, detail: `${result.detail} (${diffSummary})` };
@@ -554,6 +604,13 @@ async function processFork(fork, config) {
     if (repoConfig.syncUpstreamMirrorBranch) {
       await syncUpstreamMirrorBranchIfPresent(fork);
     }
+    if (mergeType === "none") {
+      return {
+        fork,
+        status: "up-to-date",
+        detail: `Up to date (${diffSummary})`,
+      };
+    }
     return {
       fork,
       status: "synced",
@@ -563,19 +620,14 @@ async function processFork(fork, config) {
 
   const mergeMsg = mergeRes.json?.message ?? firstLine(mergeRes.text);
   if (mergeRes.status === 409) {
+    if (repoConfig.syncUpstreamMirrorBranch) {
+      await syncUpstreamMirrorBranchIfPresent(fork);
+    }
     return {
       fork,
       status: "conflict",
       detail: `Merge conflict (${diffSummary}): ${mergeMsg}`,
     };
-  }
-
-  if (mergeRes.status === 422 && fork.branch !== fork.parent.branch) {
-    const result = await serializeGit(() => syncWithGit(fork, "merge"));
-    if (result.status === "synced" && repoConfig.syncUpstreamMirrorBranch) {
-      await syncUpstreamMirrorBranchIfPresent(fork);
-    }
-    return { fork, status: result.status, detail: `${result.detail} (${diffSummary})` };
   }
 
   return {
@@ -589,7 +641,7 @@ function escapeCell(value) {
   return String(value ?? "").replaceAll("|", "\\|").replaceAll("\n", " ");
 }
 
-async function writeSummary(owner, results) {
+function summarizeResults(results) {
   const counts = {
     synced: 0,
     "dry-run": 0,
@@ -602,6 +654,168 @@ async function writeSummary(owner, results) {
     counts[item.status] = (counts[item.status] ?? 0) + 1;
   }
 
+  const statusOrder = { synced: 0, "dry-run": 1, error: 2, conflict: 3 };
+  const notable = results
+    .filter((r) => r.status !== "up-to-date" && r.status !== "skipped")
+    .sort((a, b) => (statusOrder[a.status] ?? 99) - (statusOrder[b.status] ?? 99));
+
+  const failed =
+    counts.error > 0 || (FAIL_ON_CONFLICT && counts.conflict > 0);
+
+  return { counts, notable, failed };
+}
+
+function formatNotableTable(notable) {
+  if (notable.length === 0) return [];
+  const lines = [
+    "| Fork | Upstream | Status | Details |",
+    "| --- | --- | --- | --- |",
+  ];
+  for (const r of notable) {
+    const forkLink = `[\`${r.fork.name}\`](https://github.com/${r.fork.fullName})`;
+    const upstream = r.fork.parent
+      ? `[\`${r.fork.parent.fullName}\`](https://github.com/${r.fork.parent.fullName})`
+      : "—";
+    lines.push(
+      `| ${forkLink} | ${upstream} | **${r.status}** | ${escapeCell(r.detail)} |`,
+    );
+  }
+  return lines;
+}
+
+function buildStatusDescription(counts, notable, failed) {
+  const prefix = ONLY_REPO ? `[${ONLY_REPO}] ` : "";
+  if (failed) {
+    const parts = [];
+    if (counts.error > 0) parts.push(`${counts.error} error${counts.error === 1 ? "" : "s"}`);
+    if (counts.conflict > 0) parts.push(`${counts.conflict} conflict${counts.conflict === 1 ? "" : "s"}`);
+    if (counts.synced > 0) parts.push(`${counts.synced} synced`);
+    const failingNames = notable
+      .filter((r) => r.status === "error" || r.status === "conflict")
+      .map((r) => r.fork.name);
+    const tail = failingNames.length > 0 ? `: ${failingNames.join(", ")}` : "";
+    return truncate(`${prefix}${parts.join(", ")}${tail}`, 140);
+  }
+
+  if (counts.synced > 0) {
+    const syncedNames = notable
+      .filter((r) => r.status === "synced")
+      .map((r) => r.fork.name);
+    const base = `${prefix}Synced ${counts.synced} (${syncedNames.join(", ")})`;
+    const extra = counts.conflict > 0 ? ` · ${counts.conflict} conflicts` : "";
+    return truncate(`${base}${extra}`, 140);
+  }
+
+  const extra = counts.conflict > 0 ? ` · ${counts.conflict} conflicts` : "";
+  return truncate(`${prefix}All ${counts["up-to-date"]} forks up to date${extra}`, 140);
+}
+
+function buildCommitMessage(counts, notable) {
+  const parts = [];
+  if (counts.synced > 0) parts.push(`${counts.synced} synced`);
+  if (counts.error > 0) parts.push(`${counts.error} error${counts.error === 1 ? "" : "s"}`);
+  if (counts.conflict > 0) parts.push(`${counts.conflict} conflict${counts.conflict === 1 ? "" : "s"}`);
+  if (parts.length === 0) parts.push("all clear");
+
+  const scope = ONLY_REPO ? ` [${ONLY_REPO}]` : "";
+  const syncedNames = notable
+    .filter((r) => r.status === "synced")
+    .slice(0, 3)
+    .map((r) => r.fork.name);
+  const suffix =
+    syncedNames.length > 0
+      ? ` (${syncedNames.join(", ")}${counts.synced > syncedNames.length ? ", …" : ""})`
+      : "";
+  return truncate(`chore(log): ${parts.join(", ")}${scope}${suffix}`, 72);
+}
+
+function failureSignature(notable) {
+  return notable
+    .filter((r) => r.status === "conflict" || r.status === "error")
+    .map((r) => `${r.fork.fullName}:${r.status}`)
+    .sort()
+    .join(",");
+}
+
+function extractLastFailureSignature(existingLog) {
+  const match = existingLog.match(/<!--\s*fork-sync-failures:(.*?)-->/);
+  if (!match) return null;
+  return match[1].trim();
+}
+
+function formatUtcTimestamp(date) {
+  const iso = date.toISOString();
+  return `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`;
+}
+
+async function updateSyncLog(results, summary) {
+  if (DRY_RUN || !SYNC_LOG_PATH) return false;
+  const { counts, notable, failed } = summary;
+
+  let existing = "";
+  try {
+    existing = await readFile(SYNC_LOG_PATH, "utf8");
+  } catch (error) {
+    if (error?.code !== "ENOENT") throw error;
+  }
+
+  const currentSig = failureSignature(notable);
+  const prevSig = existing ? extractLastFailureSignature(existing) : null;
+
+  const hasSynced = counts.synced > 0;
+  const hasFailures = counts.conflict > 0 || counts.error > 0;
+  const failuresChanged = ONLY_REPO ? hasFailures : prevSig !== currentSig;
+
+  // Skip writing when nothing synced and the failure set is unchanged (including repeated clean runs).
+  if (!hasSynced && !failuresChanged) {
+    return false;
+  }
+  // If no log exists yet and everything is clean, no need to create an empty log entry.
+  if (!existing && !hasSynced && !hasFailures) {
+    return false;
+  }
+
+  const runUrl =
+    GITHUB_REPOSITORY && GITHUB_RUN_ID
+      ? `${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}`
+      : "";
+  const runRef = runUrl ? ` ([run #${GITHUB_RUN_ID}](${runUrl}))` : "";
+  const scopeNote = ONLY_REPO ? ` · \`${ONLY_REPO}\`` : "";
+  const statusIcon = failed ? "✗ Failed" : "✓ Success";
+
+  const entryLines = [
+    `## ${formatUtcTimestamp(new Date())} — ${statusIcon}${scopeNote}${runRef}`,
+    ...(ONLY_REPO ? [] : [`<!-- fork-sync-failures: ${currentSig} -->`]),
+    "",
+    `**Synced:** ${counts.synced} · **Up to date:** ${counts["up-to-date"]} · **Conflicts:** ${counts.conflict} · **Skipped:** ${counts.skipped} · **Errors:** ${counts.error}`,
+    "",
+  ];
+
+  if (notable.length > 0) {
+    entryLines.push(...formatNotableTable(notable), "");
+  } else {
+    entryLines.push("_All previously failing forks are now resolved._", "");
+  }
+
+  const entryMarkdown = entryLines.join("\n");
+
+  let body = "";
+  if (existing) {
+    const firstSectionIdx = existing.indexOf("\n## ");
+    if (firstSectionIdx !== -1) {
+      body = existing.slice(firstSectionIdx + 1);
+    } else if (existing.startsWith("## ")) {
+      body = existing;
+    }
+  }
+
+  const nextContent = `${SYNC_LOG_HEADER}\n${entryMarkdown}${body ? `\n${body.trimStart()}` : ""}`;
+  await writeFile(SYNC_LOG_PATH, nextContent, "utf8");
+  return true;
+}
+
+async function writeSummary(owner, summary) {
+  const { counts, notable } = summary;
   const lines = [
     `## Fork Sync Summary (${owner})${DRY_RUN ? " — Dry Run" : ""}`,
     "",
@@ -614,20 +828,8 @@ async function writeSummary(owner, results) {
     "",
   ];
 
-  const notable = results.filter((r) => r.status !== "up-to-date" && r.status !== "skipped");
   if (notable.length > 0) {
-    lines.push("| Fork | Upstream | Status | Details |");
-    lines.push("| --- | --- | --- | --- |");
-    for (const r of notable) {
-      const forkLink = `[\`${r.fork.name}\`](https://github.com/${r.fork.fullName})`;
-      const upstream = r.fork.parent
-        ? `[\`${r.fork.parent.fullName}\`](https://github.com/${r.fork.parent.fullName})`
-        : "—";
-      lines.push(
-        `| ${forkLink} | ${upstream} | **${r.status}** | ${escapeCell(r.detail)} |`,
-      );
-    }
-    lines.push("");
+    lines.push(...formatNotableTable(notable), "");
   }
 
   const markdown = lines.join("\n");
@@ -635,6 +837,11 @@ async function writeSummary(owner, results) {
   if (SUMMARY_PATH) {
     await appendFile(SUMMARY_PATH, `${markdown}\n`, "utf8");
   }
+}
+
+async function writeResultFile(payload) {
+  if (!SYNC_RESULT_PATH) return;
+  await writeFile(SYNC_RESULT_PATH, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
 }
 
 async function main() {
@@ -683,11 +890,24 @@ async function main() {
     Array.from({ length: Math.min(CONCURRENCY, selected.length) }, () => worker()),
   );
 
-  await writeSummary(owner, results);
+  const summary = summarizeResults(results);
+  await writeSummary(owner, summary);
 
-  const hasErrors = results.some((r) => r.status === "error");
-  const hasConflicts = results.some((r) => r.status === "conflict");
-  if (hasErrors || (FAIL_ON_CONFLICT && hasConflicts)) {
+  const logUpdated = await updateSyncLog(results, summary);
+  const state = summary.failed ? "failure" : "success";
+  const description = buildStatusDescription(summary.counts, summary.notable, summary.failed);
+  const commitMessage = buildCommitMessage(summary.counts, summary.notable);
+
+  await writeResultFile({
+    state,
+    description,
+    commitMessage,
+    counts: summary.counts,
+    logUpdated,
+    onlyRepo: ONLY_REPO || null,
+  });
+
+  if (summary.failed) {
     process.exit(1);
   }
 }
