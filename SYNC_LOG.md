@@ -2,6 +2,17 @@
 
 Incremental log of fork sync runs with updates, conflicts, or errors (newest first).
 
+## 2026-12-30 12:29 UTC — ✓ Success ([run #52750069876](https://github.com/sabrehagen/fork-sync/actions/runs/52750069876))
+<!-- fork-sync-failures:  -->
+
+**Synced:** 3 · **Up to date:** 89 · **Conflicts:** 0 · **Skipped:** 13 · **Errors:** 0
+
+| Fork | Upstream | Status | Details |
+| --- | --- | --- | --- |
+| [`t3code`](https://github.com/sabrehagen/t3code) | [`pingdotgg/t3code`](https://github.com/pingdotgg/t3code) | **synced** | Synced via merge (14 behind, 22 ahead) |
+| [`tmux`](https://github.com/sabrehagen/tmux) | [`tmux/tmux`](https://github.com/tmux/tmux) | **synced** | Synced via merge (3 behind, 2 ahead) |
+| [`nicotine-plus`](https://github.com/sabrehagen/nicotine-plus) | [`nicotine-plus/nicotine-plus`](https://github.com/nicotine-plus/nicotine-plus) | **synced** | Synced via merge (1 behind, 3 ahead) |
+
 ## 2026-12-30 11:49 UTC — ✗ Failed ([run #52743664742](https://github.com/sabrehagen/fork-sync/actions/runs/52743664742))
 <!-- fork-sync-failures: sabrehagen/DefinitelyTyped:conflict,sabrehagen/babel-watch:conflict,sabrehagen/cc_chrome_devtools_mcp_skill:conflict,sabrehagen/dd-trace-js:conflict,sabrehagen/docker-alpine:conflict,sabrehagen/env-zsh:conflict,sabrehagen/gotop:conflict,sabrehagen/gping:conflict,sabrehagen/i3-restore:conflict,sabrehagen/jQuery.YoutubeBackground:conflict,sabrehagen/jasmine:conflict,sabrehagen/museeks:conflict,sabrehagen/quill:conflict,sabrehagen/s6-overlay:conflict,sabrehagen/simple-gitlab-api:conflict,sabrehagen/teeny-conf:conflict,sabrehagen/tmux-jump:conflict,sabrehagen/tmux:conflict,sabrehagen/whatRust:conflict,sabrehagen/window-size:conflict,sabrehagen/wiredep:conflict,sabrehagen/wtf:conflict,sabrehagen/xava:conflict -->
 
