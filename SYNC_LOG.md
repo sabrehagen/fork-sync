@@ -2,6 +2,20 @@
 
 Incremental log of fork sync runs with updates, conflicts, or errors (newest first).
 
+## 2026-12-30 20:48 UTC — ✗ Failed ([run #52837005983](https://github.com/sabrehagen/fork-sync/actions/runs/52837005983))
+<!-- fork-sync-failures: sabrehagen/t3code:conflict -->
+
+**Synced:** 5 · **Up to date:** 86 · **Conflicts:** 1 · **Skipped:** 13 · **Errors:** 0
+
+| Fork | Upstream | Status | Details |
+| --- | --- | --- | --- |
+| [`quill`](https://github.com/sabrehagen/quill) | [`shinycake/quill`](https://github.com/shinycake/quill) | **synced** | Synced via merge (7 behind, 1 ahead) |
+| [`tmux`](https://github.com/sabrehagen/tmux) | [`tmux/tmux`](https://github.com/tmux/tmux) | **synced** | Synced via merge (10 behind, 4 ahead) |
+| [`cc_chrome_devtools_mcp_skill`](https://github.com/sabrehagen/cc_chrome_devtools_mcp_skill) | [`justfinethanku/cc_chrome_devtools_mcp_skill`](https://github.com/justfinethanku/cc_chrome_devtools_mcp_skill) | **synced** | Synced via merge (1 behind, 3 ahead) |
+| [`codex-desktop-linux`](https://github.com/sabrehagen/codex-desktop-linux) | [`ilysenko/codex-desktop-linux`](https://github.com/ilysenko/codex-desktop-linux) | **synced** | Synced via fast-forward (1 behind, 0 ahead) |
+| [`ft2-clone`](https://github.com/sabrehagen/ft2-clone) | [`8bitbubsy/ft2-clone`](https://github.com/8bitbubsy/ft2-clone) | **synced** | Synced via fast-forward (4 behind, 0 ahead) |
+| [`t3code`](https://github.com/sabrehagen/t3code) | [`pingdotgg/t3code`](https://github.com/pingdotgg/t3code) | **conflict** | Merge conflict (68 behind, 24 ahead): There are merge conflicts |
+
 ## 2026-12-30 13:05 UTC — ✓ Success ([run #52755870580](https://github.com/sabrehagen/fork-sync/actions/runs/52755870580))
 <!-- fork-sync-failures:  -->
 
