@@ -1,0 +1,37 @@
+# Fork Sync Log
+
+Incremental log of fork sync runs with updates, conflicts, or errors (newest first).
+
+## 2026-12-30 11:49 UTC — ✗ Failed ([run #52743664742](https://github.com/sabrehagen/fork-sync/actions/runs/52743664742))
+<!-- fork-sync-failures: sabrehagen/DefinitelyTyped:conflict,sabrehagen/babel-watch:conflict,sabrehagen/cc_chrome_devtools_mcp_skill:conflict,sabrehagen/dd-trace-js:conflict,sabrehagen/docker-alpine:conflict,sabrehagen/env-zsh:conflict,sabrehagen/gotop:conflict,sabrehagen/gping:conflict,sabrehagen/i3-restore:conflict,sabrehagen/jQuery.YoutubeBackground:conflict,sabrehagen/jasmine:conflict,sabrehagen/museeks:conflict,sabrehagen/quill:conflict,sabrehagen/s6-overlay:conflict,sabrehagen/simple-gitlab-api:conflict,sabrehagen/teeny-conf:conflict,sabrehagen/tmux-jump:conflict,sabrehagen/tmux:conflict,sabrehagen/whatRust:conflict,sabrehagen/window-size:conflict,sabrehagen/wiredep:conflict,sabrehagen/wtf:conflict,sabrehagen/xava:conflict -->
+
+**Synced:** 3 · **Up to date:** 79 · **Conflicts:** 23 · **Skipped:** 13 · **Errors:** 0
+
+| Fork | Upstream | Status | Details |
+| --- | --- | --- | --- |
+| [`t3code`](https://github.com/sabrehagen/t3code) | [`pingdotgg/t3code`](https://github.com/pingdotgg/t3code) | **synced** | Synced via merge (8 behind, 21 ahead) |
+| [`handy-redis`](https://github.com/sabrehagen/handy-redis) | [`mmkal/handy-redis`](https://github.com/mmkal/handy-redis) | **synced** | Merged mmkal/handy-redis:main (35 behind, 0 ahead) |
+| [`nodemon`](https://github.com/sabrehagen/nodemon) | [`remy/nodemon`](https://github.com/remy/nodemon) | **synced** | Merged remy/nodemon:main (296 behind, 1 ahead) |
+| [`jasmine`](https://github.com/sabrehagen/jasmine) | [`jasmine/jasmine`](https://github.com/jasmine/jasmine) | **conflict** | Merge conflict with jasmine/jasmine:main (CONFLICT (modify/delete): .editorconfig deleted in HEAD and modified in b8a5596129d6b45fb67caa2344d3e8b24d87e3b1.  Version b8a5596129d6b45fb67caa2344d3e8b24d87e3b1 of .editorconfig left in tree.) (986 behind, 2 ahead) |
+| [`whatRust`](https://github.com/sabrehagen/whatRust) | [`karem505/whatRust`](https://github.com/karem505/whatRust) | **conflict** | Merge conflict (35 behind, 4 ahead): There are merge conflicts |
+| [`quill`](https://github.com/sabrehagen/quill) | [`shinycake/quill`](https://github.com/shinycake/quill) | **conflict** | Merge conflict (149 behind, 5 ahead): There are merge conflicts |
+| [`tmux`](https://github.com/sabrehagen/tmux) | [`tmux/tmux`](https://github.com/tmux/tmux) | **conflict** | Merge conflict (2213 behind, 1 ahead): There are merge conflicts |
+| [`xava`](https://github.com/sabrehagen/xava) | [`nikp123/xava`](https://github.com/nikp123/xava) | **conflict** | Merge conflict (805 behind, 1 ahead): There are merge conflicts |
+| [`tmux-jump`](https://github.com/sabrehagen/tmux-jump) | [`schasse/tmux-jump`](https://github.com/schasse/tmux-jump) | **conflict** | Merge conflict (9 behind, 3 ahead): There are merge conflicts |
+| [`cc_chrome_devtools_mcp_skill`](https://github.com/sabrehagen/cc_chrome_devtools_mcp_skill) | [`justfinethanku/cc_chrome_devtools_mcp_skill`](https://github.com/justfinethanku/cc_chrome_devtools_mcp_skill) | **conflict** | Merge conflict (12 behind, 2 ahead): There are merge conflicts |
+| [`i3-restore`](https://github.com/sabrehagen/i3-restore) | [`jdholtz/i3-restore`](https://github.com/jdholtz/i3-restore) | **conflict** | Merge conflict (23 behind, 1 ahead): There are merge conflicts |
+| [`gping`](https://github.com/sabrehagen/gping) | [`orf/gping`](https://github.com/orf/gping) | **conflict** | Merge conflict with orf/gping:main (Auto-merging gping/src/main.rs) (43 behind, 1 ahead) |
+| [`gotop`](https://github.com/sabrehagen/gotop) | [`xxxserxxx/gotop`](https://github.com/xxxserxxx/gotop) | **conflict** | Merge conflict (4 behind, 5 ahead): There are merge conflicts |
+| [`env-zsh`](https://github.com/sabrehagen/env-zsh) | [`johnhamelink/env-zsh`](https://github.com/johnhamelink/env-zsh) | **conflict** | Merge conflict (2 behind, 1 ahead): There are merge conflicts |
+| [`dd-trace-js`](https://github.com/sabrehagen/dd-trace-js) | [`DataDog/dd-trace-js`](https://github.com/DataDog/dd-trace-js) | **conflict** | Merge conflict (6912 behind, 2 ahead): There are merge conflicts |
+| [`wtf`](https://github.com/sabrehagen/wtf) | [`wtfutil/wtf`](https://github.com/wtfutil/wtf) | **conflict** | Merge conflict with wtfutil/wtf:trunk (Auto-merging modules/git/display.go) (1768 behind, 3 ahead) |
+| [`s6-overlay`](https://github.com/sabrehagen/s6-overlay) | [`just-containers/s6-overlay`](https://github.com/just-containers/s6-overlay) | **conflict** | Merge conflict (218 behind, 1 ahead): There are merge conflicts |
+| [`DefinitelyTyped`](https://github.com/sabrehagen/DefinitelyTyped) | [`DefinitelyTyped/DefinitelyTyped`](https://github.com/DefinitelyTyped/DefinitelyTyped) | **conflict** | Merge conflict (41027 behind, 4 ahead): There are merge conflicts |
+| [`simple-gitlab-api`](https://github.com/sabrehagen/simple-gitlab-api) | [`napramirez/simple-gitlab-api`](https://github.com/napramirez/simple-gitlab-api) | **conflict** | Merge conflict (3 behind, 4 ahead): There are merge conflicts |
+| [`babel-watch`](https://github.com/sabrehagen/babel-watch) | [`kmagiera/babel-watch`](https://github.com/kmagiera/babel-watch) | **conflict** | Merge conflict (88 behind, 1 ahead): There are merge conflicts |
+| [`jQuery.YoutubeBackground`](https://github.com/sabrehagen/jQuery.YoutubeBackground) | [`bento-n-box/jQuery.YoutubeBackground`](https://github.com/bento-n-box/jQuery.YoutubeBackground) | **conflict** | Merge conflict (6 behind, 1 ahead): There are merge conflicts |
+| [`teeny-conf`](https://github.com/sabrehagen/teeny-conf) | [`martpie/teeny-conf`](https://github.com/martpie/teeny-conf) | **conflict** | Merge conflict (73 behind, 4 ahead): There are merge conflicts |
+| [`museeks`](https://github.com/sabrehagen/museeks) | [`martpie/museeks`](https://github.com/martpie/museeks) | **conflict** | Merge conflict (1641 behind, 3 ahead): There are merge conflicts |
+| [`docker-alpine`](https://github.com/sabrehagen/docker-alpine) | [`smebberson/docker-alpine`](https://github.com/smebberson/docker-alpine) | **conflict** | Merge conflict (163 behind, 27 ahead): There are merge conflicts |
+| [`window-size`](https://github.com/sabrehagen/window-size) | [`jonschlinkert/window-size`](https://github.com/jonschlinkert/window-size) | **conflict** | Merge conflict (39 behind, 1 ahead): There are merge conflicts |
+| [`wiredep`](https://github.com/sabrehagen/wiredep) | [`taptapship/wiredep`](https://github.com/taptapship/wiredep) | **conflict** | Merge conflict (43 behind, 6 ahead): There are merge conflicts |
