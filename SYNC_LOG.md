@@ -2,6 +2,16 @@
 
 Incremental log of fork sync runs with updates, conflicts, or errors (newest first).
 
+## 2026-12-30 13:05 UTC — ✓ Success ([run #52755870580](https://github.com/sabrehagen/fork-sync/actions/runs/52755870580))
+<!-- fork-sync-failures:  -->
+
+**Synced:** 2 · **Up to date:** 90 · **Conflicts:** 0 · **Skipped:** 13 · **Errors:** 0
+
+| Fork | Upstream | Status | Details |
+| --- | --- | --- | --- |
+| [`t3code`](https://github.com/sabrehagen/t3code) | [`pingdotgg/t3code`](https://github.com/pingdotgg/t3code) | **synced** | Synced via merge (12 behind, 23 ahead) |
+| [`tmux`](https://github.com/sabrehagen/tmux) | [`tmux/tmux`](https://github.com/tmux/tmux) | **synced** | Synced via merge (2 behind, 3 ahead) |
+
 ## 2026-12-30 12:29 UTC — ✓ Success ([run #52750069876](https://github.com/sabrehagen/fork-sync/actions/runs/52750069876))
 <!-- fork-sync-failures:  -->
 
