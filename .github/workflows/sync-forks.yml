@@ -2,8 +2,9 @@ name: Sync Forks
 
 on:
   schedule:
-    # Run hourly at :17 to avoid GitHub Actions :00 queue spikes.
-    - cron: '17 * * * *'
+    # Run every 6 hours at off-peak hours/minutes (02:17, 08:17, 14:17, 20:17 UTC)
+    # to avoid GitHub Actions :00 and 0/6/12/18 UTC queue spikes and cron drops.
+    - cron: '17 2,8,14,20 * * *'
   workflow_dispatch:
     inputs:
       repo:

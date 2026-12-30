@@ -1,6 +1,6 @@
 # fork-sync
 
-Automatically keeps all of your non-archived GitHub forks synced with their upstream repositories on an hourly schedule, using a Personal Access Token (PAT) so synced pushes trigger each fork's `on: push` workflows (such as CI and release builds).
+Automatically keeps all of your non-archived GitHub forks synced with their upstream repositories every 6 hours, using a Personal Access Token (PAT) so synced pushes trigger each fork's `on: push` workflows (such as CI and release builds).
 
 ## How it works
 
