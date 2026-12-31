@@ -2,6 +2,22 @@
 
 Incremental log of fork sync runs with updates, conflicts, or errors (newest first).
 
+## 2026-12-31 20:56 UTC — ✗ Failed ([run #53037012217](https://github.com/sabrehagen/fork-sync/actions/runs/53037012217))
+<!-- fork-sync-failures: sabrehagen/t3code:conflict -->
+
+**Synced:** 7 · **Up to date:** 84 · **Conflicts:** 1 · **Skipped:** 13 · **Errors:** 0
+
+| Fork | Upstream | Status | Details |
+| --- | --- | --- | --- |
+| [`quill`](https://github.com/sabrehagen/quill) | [`shinycake/quill`](https://github.com/shinycake/quill) | **synced** | Synced via merge (3 behind, 3 ahead) |
+| [`pywal`](https://github.com/sabrehagen/pywal) | [`eylles/pywal16`](https://github.com/eylles/pywal16) | **synced** | Synced via merge (11 behind, 3 ahead) |
+| [`codex-desktop-linux`](https://github.com/sabrehagen/codex-desktop-linux) | [`ilysenko/codex-desktop-linux`](https://github.com/ilysenko/codex-desktop-linux) | **synced** | Synced via fast-forward (2 behind, 0 ahead) |
+| [`tmux`](https://github.com/sabrehagen/tmux) | [`tmux/tmux`](https://github.com/tmux/tmux) | **synced** | Synced via merge (10 behind, 6 ahead) |
+| [`ft2-clone`](https://github.com/sabrehagen/ft2-clone) | [`8bitbubsy/ft2-clone`](https://github.com/8bitbubsy/ft2-clone) | **synced** | Synced via fast-forward (11 behind, 0 ahead) |
+| [`nicotine-plus`](https://github.com/sabrehagen/nicotine-plus) | [`nicotine-plus/nicotine-plus`](https://github.com/nicotine-plus/nicotine-plus) | **synced** | Synced via merge (1 behind, 4 ahead) |
+| [`nodemon`](https://github.com/sabrehagen/nodemon) | [`remy/nodemon`](https://github.com/remy/nodemon) | **synced** | Merged remy/nodemon:main (2 behind, 2 ahead) |
+| [`t3code`](https://github.com/sabrehagen/t3code) | [`pingdotgg/t3code`](https://github.com/pingdotgg/t3code) | **conflict** | Merge conflict (378 behind, 24 ahead): There are merge conflicts |
+
 ## 2026-12-31 09:29 UTC — ✗ Failed ([run #52939861838](https://github.com/sabrehagen/fork-sync/actions/runs/52939861838))
 <!-- fork-sync-failures: sabrehagen/t3code:conflict -->
 
