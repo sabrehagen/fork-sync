@@ -2,6 +2,23 @@
 
 Incremental log of fork sync runs with updates, conflicts, or errors (newest first).
 
+## 2026-12-31 09:29 UTC — ✗ Failed ([run #52939861838](https://github.com/sabrehagen/fork-sync/actions/runs/52939861838))
+<!-- fork-sync-failures: sabrehagen/t3code:conflict -->
+
+**Synced:** 8 · **Up to date:** 83 · **Conflicts:** 1 · **Skipped:** 13 · **Errors:** 0
+
+| Fork | Upstream | Status | Details |
+| --- | --- | --- | --- |
+| [`screenpipe`](https://github.com/sabrehagen/screenpipe) | [`screenpipe/screenpipe`](https://github.com/screenpipe/screenpipe) | **synced** | Synced via merge (3 behind, 21 ahead) |
+| [`quill`](https://github.com/sabrehagen/quill) | [`shinycake/quill`](https://github.com/shinycake/quill) | **synced** | Synced via merge (6 behind, 2 ahead) |
+| [`codex-desktop-linux`](https://github.com/sabrehagen/codex-desktop-linux) | [`ilysenko/codex-desktop-linux`](https://github.com/ilysenko/codex-desktop-linux) | **synced** | Synced via fast-forward (3 behind, 0 ahead) |
+| [`tmux`](https://github.com/sabrehagen/tmux) | [`tmux/tmux`](https://github.com/tmux/tmux) | **synced** | Synced via merge (3 behind, 5 ahead) |
+| [`onedrive`](https://github.com/sabrehagen/onedrive) | [`abraunegg/onedrive`](https://github.com/abraunegg/onedrive) | **synced** | Synced via merge (1 behind, 8 ahead) |
+| [`oh-my-zsh`](https://github.com/sabrehagen/oh-my-zsh) | [`ohmyzsh/ohmyzsh`](https://github.com/ohmyzsh/ohmyzsh) | **synced** | Synced via fast-forward (7 behind, 0 ahead) |
+| [`pywal`](https://github.com/sabrehagen/pywal) | [`eylles/pywal16`](https://github.com/eylles/pywal16) | **synced** | Synced via merge (1 behind, 2 ahead) |
+| [`tmux-agent-sidebar`](https://github.com/sabrehagen/tmux-agent-sidebar) | [`hiroppy/tmux-agent-sidebar`](https://github.com/hiroppy/tmux-agent-sidebar) | **synced** | Synced via merge (1 behind, 6 ahead) |
+| [`t3code`](https://github.com/sabrehagen/t3code) | [`pingdotgg/t3code`](https://github.com/pingdotgg/t3code) | **conflict** | Merge conflict (274 behind, 24 ahead): There are merge conflicts |
+
 ## 2026-12-30 20:48 UTC — ✗ Failed ([run #52837005983](https://github.com/sabrehagen/fork-sync/actions/runs/52837005983))
 <!-- fork-sync-failures: sabrehagen/t3code:conflict -->
 
