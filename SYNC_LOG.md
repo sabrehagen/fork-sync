@@ -2,6 +2,20 @@
 
 Incremental log of fork sync runs with updates, conflicts, or errors (newest first).
 
+## 2027-01-01 21:21 UTC — ✗ Failed ([run #53201511974](https://github.com/sabrehagen/fork-sync/actions/runs/53201511974))
+<!-- fork-sync-failures: sabrehagen/t3code:conflict -->
+
+**Synced:** 5 · **Up to date:** 86 · **Conflicts:** 1 · **Skipped:** 13 · **Errors:** 0
+
+| Fork | Upstream | Status | Details |
+| --- | --- | --- | --- |
+| [`nicotine-plus`](https://github.com/sabrehagen/nicotine-plus) | [`nicotine-plus/nicotine-plus`](https://github.com/nicotine-plus/nicotine-plus) | **synced** | Synced via merge (3 behind, 6 ahead) |
+| [`ft2-clone`](https://github.com/sabrehagen/ft2-clone) | [`8bitbubsy/ft2-clone`](https://github.com/8bitbubsy/ft2-clone) | **synced** | Synced via fast-forward (1 behind, 0 ahead) |
+| [`cc_chrome_devtools_mcp_skill`](https://github.com/sabrehagen/cc_chrome_devtools_mcp_skill) | [`justfinethanku/cc_chrome_devtools_mcp_skill`](https://github.com/justfinethanku/cc_chrome_devtools_mcp_skill) | **synced** | Synced via merge (1 behind, 4 ahead) |
+| [`gping`](https://github.com/sabrehagen/gping) | [`orf/gping`](https://github.com/orf/gping) | **synced** | Merged orf/gping:main (1 behind, 2 ahead) |
+| [`awesome-selfhosted`](https://github.com/sabrehagen/awesome-selfhosted) | [`awesome-selfhosted/awesome-selfhosted`](https://github.com/awesome-selfhosted/awesome-selfhosted) | **synced** | Synced via fast-forward (1 behind, 0 ahead) |
+| [`t3code`](https://github.com/sabrehagen/t3code) | [`pingdotgg/t3code`](https://github.com/pingdotgg/t3code) | **conflict** | Merge conflict (680 behind, 24 ahead): There are merge conflicts |
+
 ## 2027-01-01 09:50 UTC — ✗ Failed ([run #53121635165](https://github.com/sabrehagen/fork-sync/actions/runs/53121635165))
 <!-- fork-sync-failures: sabrehagen/t3code:conflict -->
 
