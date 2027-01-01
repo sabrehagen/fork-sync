@@ -2,6 +2,17 @@
 
 Incremental log of fork sync runs with updates, conflicts, or errors (newest first).
 
+## 2027-01-01 09:50 UTC — ✗ Failed ([run #53121635165](https://github.com/sabrehagen/fork-sync/actions/runs/53121635165))
+<!-- fork-sync-failures: sabrehagen/t3code:conflict -->
+
+**Synced:** 2 · **Up to date:** 89 · **Conflicts:** 1 · **Skipped:** 13 · **Errors:** 0
+
+| Fork | Upstream | Status | Details |
+| --- | --- | --- | --- |
+| [`quill`](https://github.com/sabrehagen/quill) | [`shinycake/quill`](https://github.com/shinycake/quill) | **synced** | Synced via merge (3 behind, 4 ahead) |
+| [`nicotine-plus`](https://github.com/sabrehagen/nicotine-plus) | [`nicotine-plus/nicotine-plus`](https://github.com/nicotine-plus/nicotine-plus) | **synced** | Synced via merge (4 behind, 5 ahead) |
+| [`t3code`](https://github.com/sabrehagen/t3code) | [`pingdotgg/t3code`](https://github.com/pingdotgg/t3code) | **conflict** | Merge conflict (550 behind, 24 ahead): There are merge conflicts |
+
 ## 2026-12-31 20:56 UTC — ✗ Failed ([run #53037012217](https://github.com/sabrehagen/fork-sync/actions/runs/53037012217))
 <!-- fork-sync-failures: sabrehagen/t3code:conflict -->
 
