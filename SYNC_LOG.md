@@ -2,6 +2,17 @@
 
 Incremental log of fork sync runs with updates, conflicts, or errors (newest first).
 
+## 2027-01-02 09:13 UTC — ✗ Failed ([run #53276888266](https://github.com/sabrehagen/fork-sync/actions/runs/53276888266))
+<!-- fork-sync-failures: sabrehagen/t3code:conflict -->
+
+**Synced:** 2 · **Up to date:** 89 · **Conflicts:** 1 · **Skipped:** 13 · **Errors:** 0
+
+| Fork | Upstream | Status | Details |
+| --- | --- | --- | --- |
+| [`codex-desktop-linux`](https://github.com/sabrehagen/codex-desktop-linux) | [`ilysenko/codex-desktop-linux`](https://github.com/ilysenko/codex-desktop-linux) | **synced** | Synced via fast-forward (1 behind, 0 ahead) |
+| [`Handy`](https://github.com/sabrehagen/Handy) | [`cjpais/Handy`](https://github.com/cjpais/Handy) | **synced** | Synced via merge (4 behind, 4 ahead) |
+| [`t3code`](https://github.com/sabrehagen/t3code) | [`pingdotgg/t3code`](https://github.com/pingdotgg/t3code) | **conflict** | Merge conflict (924 behind, 24 ahead): There are merge conflicts |
+
 ## 2027-01-01 21:21 UTC — ✗ Failed ([run #53201511974](https://github.com/sabrehagen/fork-sync/actions/runs/53201511974))
 <!-- fork-sync-failures: sabrehagen/t3code:conflict -->
 
